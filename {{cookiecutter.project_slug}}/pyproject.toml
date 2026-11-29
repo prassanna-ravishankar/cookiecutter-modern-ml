@@ -26,7 +26,7 @@ dependencies = [
     
     {% if cookiecutter.use_tracelet == "yes" -%}
     # Experiment tracking
-    "tracelet>=0.1.0",
+    "tracelet>=0.0.9",
     {% endif -%}
     
     {% if cookiecutter.modality == "speech" -%}

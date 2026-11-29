@@ -55,11 +55,11 @@ class ExperimentConfig(BaseModel):
     
 class DataConfig(BaseModel):
     """Data configuration."""
-    {% if cookiecutter.modality == 'speech' -%}
+{% if cookiecutter.modality == 'speech' %}
     name: str = "{{ cookiecutter.dataset_name['speech_' + cookiecutter.speech_task] if 'speech_' + cookiecutter.speech_task in cookiecutter.dataset_name else 'mozilla-foundation/common_voice_11_0' }}"
-    {% else -%}
+{% else %}
     name: str = "{{ cookiecutter.dataset_name[cookiecutter.modality] if cookiecutter.modality in cookiecutter.dataset_name else 'imdb' }}"
-    {% endif -%}
+{% endif %}
     train_split: str = "train"
     eval_split: str = "test"
     validation_split: Optional[str] = None
@@ -132,13 +132,13 @@ class ComputeConfig(BaseModel):
     gradient_checkpointing: bool = Field(True, description="Save memory with gradient checkpointing")
     dataloader_pin_memory: bool = Field(True, description="Pin memory for faster data loading")
     
-    {% if cookiecutter.cloud_provider != 'none' -%}
+{% if cookiecutter.cloud_provider != 'none' %}
     # Cloud compute (optional)
     cloud_provider: Literal["gcp", "aws", "azure"] = "{{ cookiecutter.cloud_provider }}"
     instance_type: str = "g5.xlarge"  # Default GPU instance
     region: str = "us-west-2"
     spot_instances: bool = Field(True, description="Use spot instances for cost savings")
-    {% endif -%}
+{% endif %}
 
 
 class Settings(BaseSettings):
@@ -162,17 +162,17 @@ class Settings(BaseSettings):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         # Set modality-specific model config
-        {% if cookiecutter.modality == 'nlp' -%}
+{% if cookiecutter.modality == 'nlp' %}
         self.model = NLPModelConfig()
-        {% elif cookiecutter.modality == 'speech' -%}
-        {% if cookiecutter.speech_task == 'asr' -%}
+{% elif cookiecutter.modality == 'speech' %}
+{% if cookiecutter.speech_task == 'asr' %}
         self.model = SpeechASRModelConfig()
-        {% elif cookiecutter.speech_task == 'tts' -%}
+{% elif cookiecutter.speech_task == 'tts' %}
         self.model = SpeechTTSModelConfig()
-        {% endif -%}
-        {% elif cookiecutter.modality == 'vision' -%}
+{% endif %}
+{% elif cookiecutter.modality == 'vision' %}
         self.model = VisionModelConfig()
-        {% endif -%}
+{% endif %}
     
     @classmethod
     def from_yaml(cls, config_path: Path) -> "Settings":
@@ -188,11 +188,11 @@ class Settings(BaseSettings):
             if modality == "nlp":
                 settings.model = NLPModelConfig(**config_dict["model"])
             elif modality == "speech":
-                {% if cookiecutter.speech_task == 'asr' -%}
+{% if cookiecutter.speech_task == 'asr' %}
                 settings.model = SpeechASRModelConfig(**config_dict["model"])
-                {% elif cookiecutter.speech_task == 'tts' -%}
+{% elif cookiecutter.speech_task == 'tts' %}
                 settings.model = SpeechTTSModelConfig(**config_dict["model"])
-                {% endif -%}
+{% endif %}
             elif modality == "vision":
                 settings.model = VisionModelConfig(**config_dict["model"])
         
